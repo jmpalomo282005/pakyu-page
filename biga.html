@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>pakyu 💖</title>
+  <style>
+    :root { --bg:#0f1226; --fg:#fff; --accent:#ff4da6; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100svh; display: grid; place-items: center;
+      background: radial-gradient(1000px 600px at 50% -10%, #1b1f3a 0%, var(--bg) 60%);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--fg);
+    }
+    .card {
+      width: min(92vw, 520px); padding: 28px 24px 22px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      backdrop-filter: blur(8px);
+      border-radius: 22px; text-align: center; position: relative; overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+    }
+    h1 {
+      font-size: clamp(36px, 8vw, 64px);
+      line-height: 1.05; margin: 6px 0 12px; font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+    .accent { color: var(--accent); text-shadow: 0 0 18px rgba(255,77,166,0.45); }
+    p { margin: 0 0 18px; opacity: 0.9 }
+    .buttons { display: grid; gap: 10px; margin-top: 8px; }
+    button, a.btn {
+      appearance: none; border: 0; cursor: pointer; text-decoration: none; text-align: center;
+      padding: 14px 16px; border-radius: 14px; font-weight: 700; font-size: 16px;
+      transition: transform .08s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .primary {
+      background: linear-gradient(135deg, #ff4da6, #ff7ac3);
+      color: #121212; box-shadow: 0 10px 24px rgba(255,77,166,0.35);
+    }
+    .primary:active { transform: translateY(1px) scale(0.99); }
+    .ghost {
+      background: rgba(255,255,255,0.09); color: var(--fg);
+      border: 1px solid rgba(255,255,255,0.18);
+    }
+    .field {
+      display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 8px;
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 14px; padding: 8px;
+    }
+    .field input {
+      background: transparent; border: 0; outline: 0; color: var(--fg); padding: 10px 12px;
+      font-size: 15px;
+    }
+    .tag {
+      display: inline-block; font-size: 12px; opacity: 0.75; margin-top: 6px;
+    }
+    /* floating hearts */
+    .hearts { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .heart {
+      position: absolute; bottom: -40px; font-size: 18px; opacity: 0.8;
+      animation: rise linear forwards; filter: drop-shadow(0 4px 10px rgba(255,77,166,0.45));
+    }
+    @keyframes rise {
+      to { transform: translateY(-120vh) translateX(var(--drift)); opacity: 0; }
+    }
+    .footer { margin-top: 12px; font-size: 12px; opacity: 0.65; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="hearts" id="hearts"></div>
+    <h1><span class="accent">pakyu</span></h1>
+    <p>Tap a button to send this message on Messenger. 💌</p>
+
+    <div class="buttons">
+      <!-- Best on phones: opens native share sheet where Messenger is an option -->
+      <button class="primary" id="shareBtn">Share via Messenger</button>
+
+      <!-- Desktop/mobile fallback: copies text, then opens Messenger -->
+      <button class="ghost" id="copyOpenBtn">Copy text & open Messenger</button>
+
+      <!-- Optional: open a specific person’s chat if you know their username -->
+      <div class="field">
+        <input id="username" placeholder="Messenger username (optional)" />
+        <button class="ghost" id="openUserBtn" title="Open chat">Open</button>
+      </div>
+      <span class="tag">Tip: If you enter a username, it opens <code>m.me/username</code>. Paste the message there.</span>
+    </div>
+
+    <div class="footer">Made with 💖</div>
+  </div>
+
+  <script>
+    const MESSAGE = "pakyu 💖";
+
+    // 1) Native Share (works great on phones)
+    document.getElementById('shareBtn').addEventListener('click', async () => {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: "💖", text: MESSAGE });
+        } catch (e) {}
+      } else {
+        alert("Sharing isn't supported here. Use the other button instead 🙂");
+      }
+    });
+
+    // 2) Copy text then open Messenger homepage (works on desktop/mobile)
+    document.getElementById('copyOpenBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(MESSAGE);
+        window.open("https://m.me/", "_blank", "noopener");
+        alert("Message copied! Paste it in Messenger: “" + MESSAGE + "”");
+      } catch (e) {
+        prompt("Copy this message, then paste it in Messenger:", MESSAGE);
+        window.open("https://m.me/", "_blank", "noopener");
+      }
+    });
+
+    // 3) Open a specific user's chat if you know their Messenger username
+    document.getElementById('openUserBtn').addEventListener('click', async () => {
+      const uname = document.getElementById('username').value.trim();
+      if (!uname) {
+        alert("Enter a Messenger username first.");
+        return;
+      }
+      try { await navigator.clipboard.writeText(MESSAGE); } catch(e){}
+      window.open("https://m.me/" + encodeURIComponent(uname), "_blank", "noopener");
+      alert("Opening chat… Paste this: “" + MESSAGE + "”");
+    });
+
+    // Floating hearts generator
+    (function hearts() {
+      const wrap = document.getElementById('hearts');
+      const emojis = ["💖","💗","💘","💝","💞","💕","❤️"];
+      function spawn() {
+        const el = document.createElement('div');
+        el.className = 'heart';
+        el.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+        const x = Math.random()*100;
+        const size = 16 + Math.random()*22;
+        const dur = 6 + Math.random()*6;
+        const drift = (Math.random()*2 - 1) * 120 + "px";
+        el.style.left = x + "vw";
+        el.style.fontSize = size + "px";
+        el.style.animationDuration = dur + "s";
+        el.style.setProperty('--drift', drift);
+        wrap.appendChild(el);
+        setTimeout(() => wrap.removeChild(el), dur*1000);
+      }
+      setInterval(spawn, 350);
+      for (let i=0;i<12;i++) setTimeout(spawn, i*150);
+    })();
+  </script>
+</body>
+</html>
